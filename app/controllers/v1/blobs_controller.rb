@@ -40,9 +40,12 @@ class V1::BlobsController < ApplicationController
 
   def show
     blob_entry = BlobEntry.find_by!(blob_id: params[:id])
+    data = SimpleDrive.storage.fetch(id: blob_entry.blob_id)
+    return render json: { error: "blob_data_missing" }, status: :internal_server_error if data.nil?
+
     render json: {
       id: blob_entry.blob_id,
-      data: Base64.strict_encode64(SimpleDrive.storage.fetch(id: blob_entry.blob_id)),
+      data: Base64.strict_encode64(data),
       size: blob_entry.size_bytes,
       created_at: blob_entry.created_at.utc.iso8601
     }, status: :ok
