@@ -1,0 +1,2 @@
+class BlobEntry < ApplicationRecord
+end
