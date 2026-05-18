@@ -7,8 +7,4 @@ module SimpleDrive
       )
     )
   end
-
-  def self.reset_storage!
-    @storage = nil
-  end
 end

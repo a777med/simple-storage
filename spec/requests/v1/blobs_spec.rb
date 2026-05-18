@@ -3,17 +3,14 @@ require "tmpdir"
 
 RSpec.describe "V1::Blobs", type: :request do
   describe "POST /v1/blobs" do
-    around do |example|
-      Dir.mktmpdir do |dir|
-        previous_storage_root = ENV["SIMPLE_DRIVE_LOCAL_STORAGE_ROOT"]
-        ENV["SIMPLE_DRIVE_LOCAL_STORAGE_ROOT"] = dir
-        SimpleDrive.reset_storage!
-        example.run
-      ensure
-        ENV["SIMPLE_DRIVE_LOCAL_STORAGE_ROOT"] = previous_storage_root
-        SimpleDrive.reset_storage!
-      end
+    let(:storage_root) { Dir.mktmpdir }
+
+    before do
+      allow(SimpleDrive).to receive(:storage)
+        .and_return(SimpleDrive::Storage::LocalAdapter.new(root_path: storage_root))
     end
+
+    after { FileUtils.rm_rf(storage_root) }
 
     context "without bearer token" do
       it "returns unauthorized" do
