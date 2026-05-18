@@ -121,6 +121,34 @@ RSpec.describe "V1::Blobs", type: :request do
     end
   end
 
+  describe "GET /v1/blobs/:id" do
+    it "returns the blob" do
+      create_blob_entry("hello.txt", "SGVsbG8=")
+      # Periods in the path are treated as `.:format` unless escaped (e.g. `hello%2Etxt`).
+      get "/v1/blobs/#{blob_id_path_segment("hello.txt")}", headers: authenticated_json_headers
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      expect(body).to include(
+        "id" => "hello.txt",
+        "data" => "SGVsbG8=",
+        "size" => 5
+      )
+      expect(body["created_at"]).to be_present
+    end
+
+    it "returns a blob with a path-like id" do
+      create_blob_entry("folder/hello.txt", "SGVsbG8=")
+      get "/v1/blobs/folder/hello%2Etxt", headers: authenticated_json_headers
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      expect(body).to include(
+        "id" => "folder/hello.txt",
+        "data" => "SGVsbG8=",
+        "size" => 5
+      )
+    end
+  end
+
   def json_headers
     {
       "Content-Type" => "application/json"
@@ -138,5 +166,9 @@ RSpec.describe "V1::Blobs", type: :request do
       id: blob_id,
       data: data
     }.to_json, headers: authenticated_json_headers
+  end
+
+  def blob_id_path_segment(blob_id)
+    blob_id.gsub(".", "%2E")
   end
 end

@@ -38,6 +38,18 @@ class V1::BlobsController < ApplicationController
     render json: { error: "#{error.param}_required" }, status: :unprocessable_content
   end
 
+  def show
+    blob_entry = BlobEntry.find_by!(blob_id: params[:id])
+    render json: {
+      id: blob_entry.blob_id,
+      data: Base64.strict_encode64(SimpleDrive.storage.fetch(id: blob_entry.blob_id)),
+      size: blob_entry.size_bytes,
+      created_at: blob_entry.created_at.utc.iso8601
+    }, status: :ok
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: "blob_not_found" }, status: :not_found
+  end
+
   private
 
   def decode_base64(value)
