@@ -27,7 +27,7 @@ module SimpleDrive
       attr_reader :root_path
 
       def path_for(id)
-        digest = Digest::SHA256.hexdigest(id.to_s)
+        digest = Digest::SHA256.hexdigest(id)
         root_path.join(digest[0..1], digest)
       end
     end

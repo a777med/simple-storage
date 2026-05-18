@@ -1,5 +1,4 @@
 require "rails_helper"
-require Rails.root.join("lib/simple_drive/storage/local_adapter")
 require "tmpdir"
 
 RSpec.describe SimpleDrive::Storage::LocalAdapter do
