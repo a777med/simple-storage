@@ -7,4 +7,9 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+  #
+  # blobs
+  namespace :v1 do
+    resources :blobs, only: [ :create ]
+  end
 end
