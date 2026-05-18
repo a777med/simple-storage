@@ -147,6 +147,15 @@ RSpec.describe "V1::Blobs", type: :request do
         "size" => 5
       )
     end
+
+    it "returns not found when metadata does not exist" do
+      get "/v1/blobs/missing.txt", headers: authenticated_json_headers
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).to eq({
+        "error" => "blob_not_found"
+      })
+    end
   end
 
   def json_headers
