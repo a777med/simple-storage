@@ -1,7 +1,20 @@
 require "rails_helper"
+require "tmpdir"
 
 RSpec.describe "V1::Blobs", type: :request do
   describe "POST /v1/blobs" do
+    around do |example|
+      Dir.mktmpdir do |dir|
+        previous_storage_root = ENV["SIMPLE_DRIVE_LOCAL_STORAGE_ROOT"]
+        ENV["SIMPLE_DRIVE_LOCAL_STORAGE_ROOT"] = dir
+        SimpleDrive.reset_storage!
+        example.run
+      ensure
+        ENV["SIMPLE_DRIVE_LOCAL_STORAGE_ROOT"] = previous_storage_root
+        SimpleDrive.reset_storage!
+      end
+    end
+
     context "without bearer token" do
       it "returns unauthorized" do
         post "/v1/blobs", params: {
@@ -16,7 +29,7 @@ RSpec.describe "V1::Blobs", type: :request do
     end
 
     context "with valid request" do
-      it "creates blob metadata" do
+      it "stores the blob and creates blob metadata" do
         expect {
           post "/v1/blobs", params: {
             id: "hello.txt",
@@ -29,8 +42,11 @@ RSpec.describe "V1::Blobs", type: :request do
         blob_entry = BlobEntry.last
         expect(blob_entry.blob_id).to eq("hello.txt")
         expect(blob_entry.size_bytes).to eq(5)
-        expect(blob_entry.storage_backend).to eq("pending")
+        expect(blob_entry.storage_backend).to eq("local")
         expect(blob_entry.checksum).to eq("185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969")
+
+        stored_data = SimpleDrive.storage.fetch(id: "hello.txt")
+        expect(stored_data).to eq("Hello")
 
         body = response.parsed_body
         expect(body).to include({

@@ -12,9 +12,11 @@ class V1::BlobsController < ApplicationController
 
     return render json: { error: "blob_already_exists" }, status: :conflict if BlobEntry.exists?(blob_id: blob_id)
 
+    SimpleDrive.storage.store(id: blob_id, data: data)
+
     blob_entry = BlobEntry.create!(
       blob_id: blob_id,
-      storage_backend: "pending",
+      storage_backend: "local",
       size_bytes: data.bytesize,
       checksum: Digest::SHA256.hexdigest(data)
     )
