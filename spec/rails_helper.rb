@@ -72,4 +72,7 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
+
+  # Integration specs are skipped by default.
+  config.filter_run_excluding :integration unless ENV["RUN_INTEGRATION"] == "1"
 end
