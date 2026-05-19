@@ -8,6 +8,18 @@ module SimpleDrive
     class FtpAdapter
       BACKEND_NAME = "ftp"
 
+      NETWORK_ERRORS = [
+        SocketError,
+        IOError,
+        Errno::ECONNREFUSED,
+        Errno::ECONNRESET,
+        Errno::EHOSTUNREACH,
+        Errno::ENETUNREACH,
+        Errno::ETIMEDOUT,
+        Net::OpenTimeout,
+        Net::ReadTimeout
+      ].freeze
+
       def initialize(host:, username:, password:, root: "", port: 21, passive: true)
         @host = host
         @port = port
@@ -30,6 +42,8 @@ module SimpleDrive
         end
 
         true
+      rescue Net::FTPError, *NETWORK_ERRORS => error
+        raise Error, "FTP store failed for id=#{id.inspect}: #{error.class}: #{error.message}"
       end
 
       def fetch(id:)
@@ -42,6 +56,8 @@ module SimpleDrive
         end
       rescue Net::FTPPermError
         nil
+      rescue Net::FTPError, *NETWORK_ERRORS => error
+        raise Error, "FTP fetch failed for id=#{id.inspect}: #{error.class}: #{error.message}"
       end
 
       private

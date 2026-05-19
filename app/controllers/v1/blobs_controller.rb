@@ -36,6 +36,9 @@ class V1::BlobsController < ApplicationController
     end
   rescue ActionController::ParameterMissing => error
     render json: { error: "#{error.param}_required" }, status: :unprocessable_content
+  rescue SimpleDrive::Storage::Error => error
+    Rails.logger.error("storage_error: action=store backend=#{storage.backend_name} message=#{error.message}")
+    render json: { error: "storage_unavailable" }, status: :service_unavailable
   end
 
   def show
@@ -60,6 +63,9 @@ class V1::BlobsController < ApplicationController
     }, status: :ok
   rescue ActiveRecord::RecordNotFound
     render json: { error: "blob_not_found" }, status: :not_found
+  rescue SimpleDrive::Storage::Error => error
+    Rails.logger.error("storage_error: action=fetch backend=#{storage.backend_name} message=#{error.message}")
+    render json: { error: "storage_unavailable" }, status: :service_unavailable
   end
 
   private

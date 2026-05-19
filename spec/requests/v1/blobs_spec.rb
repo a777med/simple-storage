@@ -122,6 +122,23 @@ RSpec.describe "V1::Blobs", type: :request do
         })
       end
     end
+
+    context "when the storage backend raises" do
+      it "returns 503 storage_unavailable and rolls back the metadata row" do
+        allow(V1::BlobsController.storage).to receive(:store)
+          .and_raise(SimpleDrive::Storage::Error.new("backend exploded"))
+
+        expect {
+          post "/v1/blobs", params: {
+            id: "hello.txt",
+            data: "SGVsbG8="
+          }.to_json, headers: authenticated_json_headers
+        }.not_to change { BlobEntry.count }
+
+        expect(response).to have_http_status(:service_unavailable)
+        expect(response.parsed_body).to eq({ "error" => "storage_unavailable" })
+      end
+    end
   end
 
   describe "GET /v1/blobs/:id" do
@@ -157,6 +174,17 @@ RSpec.describe "V1::Blobs", type: :request do
       expect(response.parsed_body).to eq({
         "error" => "blob_not_found"
       })
+    end
+
+    it "returns 503 storage_unavailable when the backend raises" do
+      create_blob_entry("hello.txt", "SGVsbG8=")
+      allow(V1::BlobsController.storage).to receive(:fetch)
+        .and_raise(SimpleDrive::Storage::Error.new("backend exploded"))
+
+      get "/v1/blobs/hello.txt", headers: authenticated_json_headers
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(response.parsed_body).to eq({ "error" => "storage_unavailable" })
     end
 
     it "returns blob_corrupted when stored bytes do not match the recorded checksum" do

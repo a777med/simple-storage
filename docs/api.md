@@ -32,6 +32,7 @@ Errors:
 | 422    | `{ "error": "data_required" }`        | `data` missing                             |
 | 422    | `{ "error": "invalid_base64" }`       | `data` is not valid base64                 |
 | 422    | `{ "error": "invalid_record" }`       | Validation failed for another reason       |
+| 503    | `{ "error": "storage_unavailable" }`  | The configured storage backend failed      |
 
 ## Fetch a blob
 
@@ -59,6 +60,7 @@ Errors:
 | 404    | `{ "error": "blob_not_found" }`   | No metadata row exists for this id                           |
 | 500    | `{ "error": "blob_data_missing" }`| Metadata row exists but the backend has no bytes for the key |
 | 500    | `{ "error": "blob_corrupted" }`   | Backend bytes do not match the SHA-256 recorded at upload    |
+| 503    | `{ "error": "storage_unavailable" }` | The configured storage backend failed                     |
 
 ## Quick example
 
