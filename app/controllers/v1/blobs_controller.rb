@@ -10,8 +10,6 @@ class V1::BlobsController < ApplicationController
     data = decode_base64(encoded_data)
     return render json: { error: "invalid_base64" }, status: :unprocessable_content if data.nil?
 
-    return render json: { error: "blob_already_exists" }, status: :conflict if BlobEntry.exists?(blob_id: blob_id)
-
     blob_entry = BlobEntry.transaction do
       entry = BlobEntry.create!(
         blob_id: blob_id,
