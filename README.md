@@ -21,3 +21,28 @@ The id is hashed (not used directly as a path) for two reasons:
 The two-character shard caps per-directory entries (~1/256 of total), which keeps filesystem lookups fast on ext4/APFS/NTFS up to a few million blobs. Git uses the same scheme for `.git/objects/`.
 
 The storage root defaults to `storage/simple_drive/` under the Rails root and can be overridden with the `SIMPLE_DRIVE_LOCAL_STORAGE_ROOT` env var.
+
+## Running with S3-compatible storage locally
+
+Simple Drive can store blobs in any S3-compatible object store instead of the local disk. A ready-to-run [Garage](https://garagehq.deuxfleurs.fr/) stack is included for local development so no cloud account is required.
+
+Start the storage server and seed it with a bucket and credentials:
+
+```
+docker compose up -d garage garage-bootstrap
+
+export SIMPLE_DRIVE_STORAGE_BACKEND=s3
+export SIMPLE_DRIVE_S3_ENDPOINT=http://localhost:3900
+export SIMPLE_DRIVE_S3_BUCKET=simple-drive
+export AWS_ACCESS_KEY_ID=GKDEVDEVDEVDEVDEVDEVD
+export AWS_SECRET_ACCESS_KEY=DEVSECRETDEVSECRETDEVSECRETDEVSECRETDEVS
+bin/rails s
+```
+
+S3 uses the same key layout as local storage. Omit `SIMPLE_DRIVE_STORAGE_BACKEND` (or set it to `local`) for the disk backend.
+
+Integration tests against Garage:
+
+```bash
+RUN_INTEGRATION=1 bundle exec rspec spec/integration
+```

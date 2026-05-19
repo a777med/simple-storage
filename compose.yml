@@ -1,0 +1,31 @@
+services:
+  garage:
+    image: dxflrs/garage:v2.3.0
+    container_name: simple_drive_garage
+    ports:
+      - "3900:3900"   # S3 API
+      - "3903:3903"   # admin API
+    volumes:
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  garage-bootstrap:
+    build:
+      context: ./docker/garage
+      dockerfile: Dockerfile.bootstrap
+    depends_on:
+      garage:
+        condition: service_healthy
+    volumes:
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
+    restart: "no"
+
+volumes:
+  garage_meta:
+  garage_data:

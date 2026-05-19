@@ -1,0 +1,10 @@
+FROM dxflrs/garage:v2.3.0 AS garage
+
+FROM alpine:3.20
+
+RUN apk add --no-cache curl
+
+COPY --from=garage /garage /garage
+COPY bootstrap.sh /bootstrap.sh
+
+ENTRYPOINT ["/bin/sh", "/bootstrap.sh"]
