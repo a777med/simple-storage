@@ -158,6 +158,58 @@ RSpec.describe "V1::Blobs", type: :request do
     end
   end
 
+  describe "with database storage backend" do
+    before do
+      allow(SimpleDrive).to receive(:storage)
+        .and_return(SimpleDrive::Storage::DatabaseAdapter.new)
+    end
+
+    describe "POST /v1/blobs" do
+      it "stores the blob in the database and creates blob metadata" do
+        expect {
+          post "/v1/blobs", params: {
+            id: "hello.txt",
+            data: "SGVsbG8="
+          }.to_json, headers: authenticated_json_headers
+        }.to change { BlobEntry.count }.by(1)
+          .and change { DatabaseBlobObject.count }.by(1)
+
+        expect(response).to have_http_status(:created)
+
+        blob_entry = BlobEntry.last
+        expect(blob_entry.blob_id).to eq("hello.txt")
+        expect(blob_entry.size_bytes).to eq(5)
+        expect(blob_entry.storage_backend).to eq("database")
+        expect(blob_entry.checksum).to eq("185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969")
+
+        record = DatabaseBlobObject.find_by(blob_id: "hello.txt")
+        expect(record.data).to eq("Hello")
+
+        body = response.parsed_body
+        expect(body).to include({
+          "id" => "hello.txt",
+          "size" => 5
+        })
+        expect(body["created_at"]).to be_present
+      end
+    end
+
+    describe "GET /v1/blobs/:id" do
+      it "returns the blob" do
+        create_blob_entry("hello.txt", "SGVsbG8=")
+
+        get "/v1/blobs/#{blob_id_path_segment("hello.txt")}", headers: authenticated_json_headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to include(
+          "id" => "hello.txt",
+          "data" => "SGVsbG8=",
+          "size" => 5
+        )
+      end
+    end
+  end
+
   def json_headers
     {
       "Content-Type" => "application/json"

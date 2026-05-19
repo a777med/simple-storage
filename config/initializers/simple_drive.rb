@@ -20,6 +20,8 @@ module SimpleDrive
         access_key_id: ENV.fetch("AWS_ACCESS_KEY_ID"),
         secret_access_key: ENV.fetch("AWS_SECRET_ACCESS_KEY")
       )
+    when Storage::DatabaseAdapter::BACKEND_NAME
+      Storage::DatabaseAdapter.new
     else
       raise ArgumentError,
         "unknown SIMPLE_DRIVE_STORAGE_BACKEND: #{ENV['SIMPLE_DRIVE_STORAGE_BACKEND'].inspect}"
