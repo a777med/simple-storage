@@ -20,6 +20,8 @@ module SimpleDrive
         FileUtils.mkdir_p(path.dirname)
         File.binwrite(path, data)
         true
+      rescue SystemCallError, IOError => error
+        raise Error, "Local store failed for id=#{id.inspect}: #{error.class}: #{error.message}"
       end
 
       def fetch(id:)
@@ -27,6 +29,8 @@ module SimpleDrive
         return nil unless path.file?
 
         File.binread(path)
+      rescue SystemCallError, IOError => error
+        raise Error, "Local fetch failed for id=#{id.inspect}: #{error.class}: #{error.message}"
       end
 
       private

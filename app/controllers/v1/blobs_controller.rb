@@ -9,6 +9,8 @@ class V1::BlobsController < ApplicationController
     blob_id = permitted_params[:id]
     encoded_data = permitted_params[:data]
 
+    return render json: { error: "invalid_id" }, status: :unprocessable_content unless blob_id.is_a?(String)
+
     data = decode_base64(encoded_data)
     return render json: { error: "invalid_base64" }, status: :unprocessable_content if data.nil?
 
@@ -71,6 +73,8 @@ class V1::BlobsController < ApplicationController
   private
 
   def decode_base64(value)
+    return nil unless value.is_a?(String)
+
     Base64.strict_decode64(value)
   rescue ArgumentError
     nil

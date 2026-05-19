@@ -30,7 +30,8 @@ Errors:
 | 409    | `{ "error": "blob_already_exists" }`  | An entry with this `id` was already stored |
 | 422    | `{ "error": "id_required" }`          | `id` missing                               |
 | 422    | `{ "error": "data_required" }`        | `data` missing                             |
-| 422    | `{ "error": "invalid_base64" }`       | `data` is not valid base64                 |
+| 422    | `{ "error": "invalid_id" }`           | `id` is not a string                       |
+| 422    | `{ "error": "invalid_base64" }`       | `data` is not a string or not valid base64 |
 | 422    | `{ "error": "invalid_record" }`       | Validation failed for another reason       |
 | 503    | `{ "error": "storage_unavailable" }`  | The configured storage backend failed      |
 
