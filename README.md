@@ -46,3 +46,21 @@ Integration tests against Garage:
 ```bash
 RUN_INTEGRATION=1 bundle exec rspec spec/integration
 ```
+
+## Running with FTP locally
+
+A [vsftpd](https://security.appspot.com/vsftpd.html) container is included for local FTP storage:
+
+```
+docker compose up -d ftp
+
+export SIMPLE_DRIVE_STORAGE_BACKEND=ftp
+export SIMPLE_DRIVE_FTP_HOST=localhost
+export SIMPLE_DRIVE_FTP_PORT=2121
+export SIMPLE_DRIVE_FTP_USERNAME=simple
+export SIMPLE_DRIVE_FTP_PASSWORD=secret
+export SIMPLE_DRIVE_FTP_ROOT=simple_drive
+bin/rails s
+```
+
+FTP uses the same key layout as local and S3 storage.
