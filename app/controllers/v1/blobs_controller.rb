@@ -15,7 +15,7 @@ class V1::BlobsController < ApplicationController
     blob_entry = BlobEntry.transaction do
       entry = BlobEntry.create!(
         blob_id: blob_id,
-        storage_backend: "local",
+        storage_backend: SimpleDrive.storage.backend_name,
         size_bytes: data.bytesize,
         checksum: Digest::SHA256.hexdigest(data)
       )

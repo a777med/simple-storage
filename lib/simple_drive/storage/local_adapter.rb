@@ -1,11 +1,18 @@
-require "digest"
+# frozen_string_literal: true
+
 require "fileutils"
 
 module SimpleDrive
   module Storage
     class LocalAdapter
+      BACKEND_NAME = "local"
+
       def initialize(root_path:)
         @root_path = Pathname.new(root_path)
+      end
+
+      def backend_name
+        BACKEND_NAME
       end
 
       def store(id:, data:)
@@ -27,8 +34,7 @@ module SimpleDrive
       attr_reader :root_path
 
       def path_for(id)
-        digest = Digest::SHA256.hexdigest(id)
-        root_path.join(digest[0..1], digest)
+        root_path.join(StorageKey.for(id))
       end
     end
   end
