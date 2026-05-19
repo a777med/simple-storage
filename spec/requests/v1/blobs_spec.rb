@@ -156,6 +156,18 @@ RSpec.describe "V1::Blobs", type: :request do
         "error" => "blob_not_found"
       })
     end
+
+    it "returns blob_corrupted when stored bytes do not match the recorded checksum" do
+      create_blob_entry("hello.txt", "SGVsbG8=")
+      BlobEntry.find_by!(blob_id: "hello.txt").update_column(:checksum, "0" * 64)
+
+      get "/v1/blobs/#{blob_id_path_segment("hello.txt")}", headers: authenticated_json_headers
+
+      expect(response).to have_http_status(:internal_server_error)
+      expect(response.parsed_body).to eq({
+        "error" => "blob_corrupted"
+      })
+    end
   end
 
   describe "with database storage backend" do

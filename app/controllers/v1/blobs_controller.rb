@@ -41,6 +41,15 @@ class V1::BlobsController < ApplicationController
     data = SimpleDrive.storage.fetch(id: blob_entry.blob_id)
     return render json: { error: "blob_data_missing" }, status: :internal_server_error if data.nil?
 
+    actual_checksum = Digest::SHA256.hexdigest(data)
+    if actual_checksum != blob_entry.checksum
+      Rails.logger.error(
+        "blob_corrupted: id=#{blob_entry.blob_id} backend=#{blob_entry.storage_backend} " \
+        "expected=#{blob_entry.checksum} actual=#{actual_checksum}"
+      )
+      return render json: { error: "blob_corrupted" }, status: :internal_server_error
+    end
+
     render json: {
       id: blob_entry.blob_id,
       data: Base64.strict_encode64(data),
