@@ -1,6 +1,12 @@
 # Simple Drive
 
-A small Rails API for storing and retrieving binary blobs.
+A small Rails API for storing and retrieving binary blobs. See [docs/api.md](docs/api.md) for the HTTP API.
+
+## TODO
+
+- [ ] Stream blob bytes instead of passing whole in-memory strings – handles larger files and reduces memory footprint.
+- [ ] Pool connections for the FTP and S3 backends.
+- [ ] Sweep orphan objects on remote backends — a process crash between the storage write and the DB commit can leave bytes with no metadata row pointing at them. OR use outbox pattern.
 
 ## Storage layout
 
