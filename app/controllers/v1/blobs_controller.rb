@@ -2,6 +2,8 @@ require "base64"
 require "digest"
 
 class V1::BlobsController < ApplicationController
+  class_attribute :storage
+
   def create
     permitted_params = blob_params
     blob_id = permitted_params[:id]
@@ -13,11 +15,11 @@ class V1::BlobsController < ApplicationController
     blob_entry = BlobEntry.transaction do
       entry = BlobEntry.create!(
         blob_id: blob_id,
-        storage_backend: SimpleDrive.storage.backend_name,
+        storage_backend: storage.backend_name,
         size_bytes: data.bytesize,
         checksum: Digest::SHA256.hexdigest(data)
       )
-      SimpleDrive.storage.store(id: blob_id, data: data)
+      storage.store(id: blob_id, data: data)
       entry
     end
 
@@ -38,7 +40,7 @@ class V1::BlobsController < ApplicationController
 
   def show
     blob_entry = BlobEntry.find_by!(blob_id: params[:id])
-    data = SimpleDrive.storage.fetch(id: blob_entry.blob_id)
+    data = storage.fetch(id: blob_entry.blob_id)
     return render json: { error: "blob_data_missing" }, status: :internal_server_error if data.nil?
 
     actual_checksum = Digest::SHA256.hexdigest(data)

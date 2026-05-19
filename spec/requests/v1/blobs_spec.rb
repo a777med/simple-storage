@@ -6,11 +6,14 @@ RSpec.describe "V1::Blobs", type: :request do
     let(:storage_root) { Dir.mktmpdir }
 
     before do
-      allow(SimpleDrive).to receive(:storage)
-        .and_return(SimpleDrive::Storage::LocalAdapter.new(root_path: storage_root))
+      @original_storage = V1::BlobsController.storage
+      V1::BlobsController.storage = SimpleDrive::Storage::LocalAdapter.new(root_path: storage_root)
     end
 
-    after { FileUtils.rm_rf(storage_root) }
+    after do
+      V1::BlobsController.storage = @original_storage
+      FileUtils.rm_rf(storage_root)
+    end
 
     context "without bearer token" do
       it "returns unauthorized" do
@@ -42,7 +45,7 @@ RSpec.describe "V1::Blobs", type: :request do
         expect(blob_entry.storage_backend).to eq("local")
         expect(blob_entry.checksum).to eq("185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969")
 
-        stored_data = SimpleDrive.storage.fetch(id: "hello.txt")
+        stored_data = V1::BlobsController.storage.fetch(id: "hello.txt")
         expect(stored_data).to eq("Hello")
 
         body = response.parsed_body
@@ -172,9 +175,11 @@ RSpec.describe "V1::Blobs", type: :request do
 
   describe "with database storage backend" do
     before do
-      allow(SimpleDrive).to receive(:storage)
-        .and_return(SimpleDrive::Storage::DatabaseAdapter.new)
+      @original_storage = V1::BlobsController.storage
+      V1::BlobsController.storage = SimpleDrive::Storage::DatabaseAdapter.new
     end
+
+    after { V1::BlobsController.storage = @original_storage }
 
     describe "POST /v1/blobs" do
       it "stores the blob in the database and creates blob metadata" do
@@ -225,9 +230,12 @@ RSpec.describe "V1::Blobs", type: :request do
     end
 
     before do
-      allow(SimpleDrive).to receive(:storage).and_return(s3_adapter)
+      @original_storage = V1::BlobsController.storage
+      V1::BlobsController.storage = s3_adapter
       stub_s3_in_memory_storage(endpoint: endpoint, bucket: bucket)
     end
+
+    after { V1::BlobsController.storage = @original_storage }
 
     describe "POST /v1/blobs" do
       it "stores the blob in S3 and creates blob metadata" do
