@@ -37,3 +37,7 @@ end
 Rails.application.config.to_prepare do
   V1::BlobsController.storage = SimpleDrive.build_storage
 end
+
+if Rails.env.production? && ENV["SIMPLE_DRIVE_API_TOKEN"].to_s.empty?
+  raise "SIMPLE_DRIVE_API_TOKEN must be set in production"
+end

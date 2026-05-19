@@ -7,9 +7,13 @@ class ApplicationController < ActionController::API
 
   def authenticate_request!
     authenticate_or_request_with_http_token do |token, _options|
-      expected_token = ENV.fetch("SIMPLE_DRIVE_API_TOKEN", "dev-token")
-
-      ActiveSupport::SecurityUtils.secure_compare(token, expected_token)
+      ActiveSupport::SecurityUtils.secure_compare(token, expected_api_token)
     end
+  end
+
+  def expected_api_token
+    return ENV.fetch("SIMPLE_DRIVE_API_TOKEN") if Rails.env.production?
+
+    ENV.fetch("SIMPLE_DRIVE_API_TOKEN", "dev-token")
   end
 end
