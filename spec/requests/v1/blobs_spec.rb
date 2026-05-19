@@ -127,8 +127,7 @@ RSpec.describe "V1::Blobs", type: :request do
   describe "GET /v1/blobs/:id" do
     it "returns the blob" do
       create_blob_entry("hello.txt", "SGVsbG8=")
-      # Periods in the path are treated as `.:format` unless escaped (e.g. `hello%2Etxt`).
-      get "/v1/blobs/#{blob_id_path_segment("hello.txt")}", headers: authenticated_json_headers
+      get "/v1/blobs/hello.txt", headers: authenticated_json_headers
       expect(response).to have_http_status(:ok)
       body = response.parsed_body
       expect(body).to include(
@@ -141,7 +140,7 @@ RSpec.describe "V1::Blobs", type: :request do
 
     it "returns a blob with a path-like id" do
       create_blob_entry("folder/hello.txt", "SGVsbG8=")
-      get "/v1/blobs/folder/hello%2Etxt", headers: authenticated_json_headers
+      get "/v1/blobs/folder/hello.txt", headers: authenticated_json_headers
       expect(response).to have_http_status(:ok)
       body = response.parsed_body
       expect(body).to include(
@@ -164,7 +163,7 @@ RSpec.describe "V1::Blobs", type: :request do
       create_blob_entry("hello.txt", "SGVsbG8=")
       BlobEntry.find_by!(blob_id: "hello.txt").update_column(:checksum, "0" * 64)
 
-      get "/v1/blobs/#{blob_id_path_segment("hello.txt")}", headers: authenticated_json_headers
+      get "/v1/blobs/hello.txt", headers: authenticated_json_headers
 
       expect(response).to have_http_status(:internal_server_error)
       expect(response.parsed_body).to eq({
@@ -201,7 +200,7 @@ RSpec.describe "V1::Blobs", type: :request do
       it "returns the blob" do
         create_blob_entry("hello.txt", "SGVsbG8=")
 
-        get "/v1/blobs/#{blob_id_path_segment("hello.txt")}", headers: authenticated_json_headers
+        get "/v1/blobs/hello.txt", headers: authenticated_json_headers
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body).to include(
@@ -258,7 +257,7 @@ RSpec.describe "V1::Blobs", type: :request do
       it "returns the blob" do
         create_blob_entry("hello.txt", "SGVsbG8=")
 
-        get "/v1/blobs/#{blob_id_path_segment("hello.txt")}", headers: authenticated_json_headers
+        get "/v1/blobs/hello.txt", headers: authenticated_json_headers
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body).to include(
@@ -287,9 +286,5 @@ RSpec.describe "V1::Blobs", type: :request do
       id: blob_id,
       data: data
     }.to_json, headers: authenticated_json_headers
-  end
-
-  def blob_id_path_segment(blob_id)
-    blob_id.gsub(".", "%2E")
   end
 end

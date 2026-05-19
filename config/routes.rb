@@ -11,6 +11,6 @@ Rails.application.routes.draw do
   # blobs
   namespace :v1 do
     resources :blobs, only: [ :create ]
-    get "/blobs/*id", to: "blobs#show"
+    get "/blobs/*id", to: "blobs#show", format: false
   end
 end
