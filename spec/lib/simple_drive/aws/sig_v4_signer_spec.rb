@@ -16,9 +16,10 @@ RSpec.describe SimpleDrive::Aws::SigV4Signer do
   end
 
   describe "#sign" do
+    let(:url) { URI.parse("https://examplebucket.s3.amazonaws.com/test.txt") }
+
     context "with a ranged GET and an empty body" do
       # GET /test.txt against examplebucket.s3.amazonaws.com with Range: bytes=0-9, empty body.
-      let(:url) { URI.parse("https://examplebucket.s3.amazonaws.com/test.txt") }
       let(:headers) { { "Range" => "bytes=0-9" } }
 
       it "produces AWS Authorization, X-Amz-Date, and X-Amz-Content-Sha256" do
