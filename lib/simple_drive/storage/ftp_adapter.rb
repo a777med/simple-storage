@@ -36,7 +36,7 @@ module SimpleDrive
         path = object_path(id)
 
         with_ftp do |ftp|
-          io = StringIO.new
+          io = StringIO.new(String.new(encoding: Encoding::BINARY))
           ftp.retrbinary("RETR #{path}", 1024) { |chunk| io.write(chunk) }
           io.string
         end
