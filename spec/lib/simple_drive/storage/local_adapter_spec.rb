@@ -2,13 +2,16 @@ require "rails_helper"
 require "tmpdir"
 
 RSpec.describe SimpleDrive::Storage::LocalAdapter do
-  describe "#store and #fetch" do
-    it "stores and retrieves binary data by id" do
-      Dir.mktmpdir do |dir|
-        adapter = described_class.new(root_path: dir)
-        adapter.store(id: "hello.txt", data: "Hello")
-        expect(adapter.fetch(id: "hello.txt")).to eq("Hello")
-      end
+  let(:storage_root) { Dir.mktmpdir }
+  let(:adapter) { described_class.new(root_path: storage_root) }
+
+  after { FileUtils.rm_rf(storage_root) }
+
+  include_examples "a storage adapter"
+
+  describe "#backend_name" do
+    it 'returns "local"' do
+      expect(adapter.backend_name).to eq("local")
     end
   end
 end
