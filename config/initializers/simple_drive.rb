@@ -22,6 +22,15 @@ module SimpleDrive
       )
     when Storage::DatabaseAdapter::BACKEND_NAME
       Storage::DatabaseAdapter.new
+    when Storage::FtpAdapter::BACKEND_NAME
+      Storage::FtpAdapter.new(
+        host: ENV.fetch("SIMPLE_DRIVE_FTP_HOST"),
+        port: ENV.fetch("SIMPLE_DRIVE_FTP_PORT", "21").to_i,
+        username: ENV.fetch("SIMPLE_DRIVE_FTP_USERNAME"),
+        password: ENV.fetch("SIMPLE_DRIVE_FTP_PASSWORD"),
+        root: ENV.fetch("SIMPLE_DRIVE_FTP_ROOT", ""),
+        passive: ENV.fetch("SIMPLE_DRIVE_FTP_PASSIVE", "true") == "true"
+      )
     else
       raise ArgumentError,
         "unknown SIMPLE_DRIVE_STORAGE_BACKEND: #{ENV['SIMPLE_DRIVE_STORAGE_BACKEND'].inspect}"
