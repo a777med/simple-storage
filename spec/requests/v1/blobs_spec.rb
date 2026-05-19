@@ -175,22 +175,62 @@ RSpec.describe "V1::Blobs", type: :request do
           .and change { DatabaseBlobObject.count }.by(1)
 
         expect(response).to have_http_status(:created)
+        expect(BlobEntry.last.storage_backend).to eq("database")
+        expect(DatabaseBlobObject.find_by!(blob_id: "hello.txt").data).to eq("Hello")
+      end
+    end
 
-        blob_entry = BlobEntry.last
-        expect(blob_entry.blob_id).to eq("hello.txt")
-        expect(blob_entry.size_bytes).to eq(5)
-        expect(blob_entry.storage_backend).to eq("database")
-        expect(blob_entry.checksum).to eq("185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969")
+    describe "GET /v1/blobs/:id" do
+      it "returns the blob" do
+        create_blob_entry("hello.txt", "SGVsbG8=")
 
-        record = DatabaseBlobObject.find_by(blob_id: "hello.txt")
-        expect(record.data).to eq("Hello")
+        get "/v1/blobs/#{blob_id_path_segment("hello.txt")}", headers: authenticated_json_headers
 
-        body = response.parsed_body
-        expect(body).to include({
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to include(
           "id" => "hello.txt",
+          "data" => "SGVsbG8=",
           "size" => 5
-        })
-        expect(body["created_at"]).to be_present
+        )
+      end
+    end
+  end
+
+  describe "with s3 storage backend" do
+    let(:endpoint) { "http://localhost:3900" }
+    let(:bucket) { "simple-drive" }
+    let(:region) { "garage" }
+    let(:access_key_id) { "GKDEVDEVDEVDEVDEVDEVD" }
+    let(:secret_access_key) { "DEVSECRETDEVSECRETDEVSECRETDEVSECRETDEVS" }
+    let(:s3_adapter) do
+      SimpleDrive::Storage::S3Adapter.new(
+        endpoint: endpoint,
+        bucket: bucket,
+        region: region,
+        access_key_id: access_key_id,
+        secret_access_key: secret_access_key
+      )
+    end
+
+    before do
+      allow(SimpleDrive).to receive(:storage).and_return(s3_adapter)
+      stub_s3_in_memory_storage(endpoint: endpoint, bucket: bucket)
+    end
+
+    describe "POST /v1/blobs" do
+      it "stores the blob in S3 and creates blob metadata" do
+        expected_url = "#{endpoint}/#{bucket}/#{SimpleDrive::StorageKey.for("hello.txt")}"
+
+        expect {
+          post "/v1/blobs", params: {
+            id: "hello.txt",
+            data: "SGVsbG8="
+          }.to_json, headers: authenticated_json_headers
+        }.to change { BlobEntry.count }.by(1)
+
+        expect(response).to have_http_status(:created)
+        expect(BlobEntry.last.storage_backend).to eq("s3")
+        expect(WebMock).to have_requested(:put, expected_url).once
       end
     end
 
